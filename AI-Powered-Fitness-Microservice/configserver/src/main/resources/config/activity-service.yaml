@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: activity-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/fitness_user_db
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+  # MOVE RABBITMQ CONNECTION CONFIG HERE (INSIDE SPRING ROOT)
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: password123
+
+server:
+  port: 8082
+
+eureka:
+  service-url:
+    defaultZone: http://localhost:8761/eureka/
+
+# KEEP ONLY YOUR CUSTOM TRACKING NAMES APART FROM SPRING
+
+rabbitmq:
+  exchange:
+    name: fitness.exchange
+  queue:
+    name: activity.queue
+  routing:
+    key: activity.tracking
+
+
+# Resilience4j Configuration (Circuit Breaker & Retry)
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService: # Matches the name in @CircuitBreaker(name = USER_SERVICE_CB)
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowType: COUNT_BASED
+        minimumNumberOfCalls: 5
+        waitDurationInOpenState: 5s
+        failureRateThreshold: 50
+        # Do not open the circuit for client-side errors (4xx)
+        ignoreExceptions:
+          - java.lang.IllegalArgumentException
+
+  retry:
+    instances:
+      userService: # Matches the name in @Retry(name = USER_SERVICE_CB)
+        maxAttempts: 3
+        waitDuration: 1s
