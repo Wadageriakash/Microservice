@@ -32,15 +32,25 @@ public class GeminiService {
                 }
         );
 
-        return webClient.post().uri(geminiApiUri+geminiApiKey)
+//        return webClient.post().uri(geminiApiUri+geminiApiKey)
+//                .header("Content-Type", "application/json")
+//                .bodyValue(requestBody)
+//                .retrieve()
+//                .bodyToMono(String.class)
+//                // Add this retry logic BEFORE the .block()
+//                .retryWhen(Retry.backoff(3, Duration.ofSeconds(15)) // Try 3 times, start with 15s delay
+//                        .filter(throwable -> throwable instanceof WebClientResponseException.TooManyRequests)
+//                )
+//                .block();
+
+        return webClient.post()
+                .uri(geminiApiUri + "?key=" + geminiApiKey)
                 .header("Content-Type", "application/json")
                 .bodyValue(requestBody)
                 .retrieve()
                 .bodyToMono(String.class)
-                // Add this retry logic BEFORE the .block()
-                .retryWhen(Retry.backoff(3, Duration.ofSeconds(15)) // Try 3 times, start with 15s delay
-                        .filter(throwable -> throwable instanceof WebClientResponseException.TooManyRequests)
-                )
+                .retryWhen(Retry.backoff(3, Duration.ofSeconds(15))
+                        .filter(throwable -> throwable instanceof WebClientResponseException.TooManyRequests))
                 .block();
     }
 }

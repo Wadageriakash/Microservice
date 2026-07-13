@@ -64,7 +64,7 @@ public class ActivityAiService {
             return Recommendation.builder()
                     .activityId(activity.getId())
                     .userId(activity.getUserId())
-                    .activityType(activity.getType())
+                    .activityType(activity.getActivityType())
                     .recommendation(fullAnalysis.toString().trim())
                     .improvements(improvements)
                     .suggestions(suggestions)
@@ -82,7 +82,7 @@ public class ActivityAiService {
         return Recommendation.builder()
                 .activityId(activity.getId())
                 .userId(activity.getUserId())
-                .activityType(activity.getType())
+                .activityType(activity.getActivityType())
                 .recommendation("Unable to generate detailed analysis.")
                 .improvements(Collections.singletonList("Continue with your current routine"))
                 .suggestions(Collections.singletonList("Consider consulting a fitness professional"))
@@ -174,7 +174,7 @@ public class ActivityAiService {
                         "- Duration: %d minutes\n" +
                         "- Calories Burned: %d kcal\n" +
                         "- Additional Metrics: %s\n",
-                activity.getType(),
+                activity.getActivityType(),
                 activity.getDuration(),
                 activity.getCaloriesBurnied(), // Fixed the typo here from getCaloriesBurnied()
                 activity.getAdditionalMetrics() != null ? activity.getAdditionalMetrics() : "None"

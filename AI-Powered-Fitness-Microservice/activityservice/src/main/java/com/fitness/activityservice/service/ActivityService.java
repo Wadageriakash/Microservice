@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fitness.activityservice.dto.ActivityRequest;
 import com.fitness.activityservice.dto.ActivityResponse;
 import com.fitness.activityservice.model.Activity;
+import com.fitness.activityservice.model.ActivityType;
 import com.fitness.activityservice.model.OutboxEvent;
 import com.fitness.activityservice.repository.ActivityRepository;
 import com.fitness.activityservice.repository.OutboxRepository;

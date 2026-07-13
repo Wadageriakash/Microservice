@@ -10,7 +10,7 @@ public class ActivityResponse {
 
     private String Id;
     private String userId;
-    private ActivityType activityType;
+    private ActivityType  activityType;
     private Integer duration;
     private Integer CaloriesBurnied;
     private LocalDateTime startTime;

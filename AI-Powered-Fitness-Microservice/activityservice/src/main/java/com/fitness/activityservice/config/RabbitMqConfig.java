@@ -42,8 +42,8 @@ public class RabbitMqConfig {
     }
 
     // 4. Message Converter
-    @Bean
-    public MessageConverter jsonMessageConverter(){
-        return new JacksonJsonMessageConverter();
-    }
+//    @Bean
+//    public MessageConverter jsonMessageConverter(){
+//        return new JacksonJsonMessageConverter();
+//    }
 }

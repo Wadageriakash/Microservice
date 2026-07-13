@@ -4,12 +4,16 @@ import com.fitness.activityservice.model.OutboxEvent;
 import com.fitness.activityservice.repository.OutboxRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessageBuilder;
+import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @Service
@@ -26,7 +30,6 @@ public class OutboxPollerService {
     @Value("${rabbitmq.routing.key}")
     private String routingKey;
 
-    // Runs every 5 seconds. Adjust the fixedDelay based on your traffic needs.
     @Scheduled(fixedDelay = 5000)
     @Transactional
     public void pollOutbox() {
@@ -40,17 +43,20 @@ public class OutboxPollerService {
 
         for (OutboxEvent event : unprocessedEvents) {
             try {
-                // Publish to RabbitMQ
-                rabbitTemplate.convertAndSend(exchange, routingKey, event.getPayload());
+                // Build a raw message to prevent Spring from adding __TypeId__=String
+                Message message = MessageBuilder
+                        .withBody(event.getPayload().getBytes(StandardCharsets.UTF_8))
+                        .setContentType(MessageProperties.CONTENT_TYPE_JSON)
+                        .build();
 
-                // Mark as processed only if publish succeeds
+                // Use send() instead of convertAndSend()
+                rabbitTemplate.send(exchange, routingKey, message);
+
                 event.setProcessed(true);
                 outboxRepository.save(event);
 
                 log.debug("Successfully published event ID: {}", event.getId());
             } catch (Exception e) {
-                // Catching exception here ensures that if one message fails (e.g., broker disconnects),
-                // the loop continues, or at the very least, it will be retried on the next poll.
                 log.error("Failed to publish outbox event ID: {}", event.getId(), e);
             }
         }

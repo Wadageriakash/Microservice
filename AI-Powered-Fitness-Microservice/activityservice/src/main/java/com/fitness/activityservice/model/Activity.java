@@ -27,7 +27,7 @@ public class Activity {
     private String userId;
 
     @Enumerated(EnumType.STRING)
-    private ActivityType activityType;
+    private ActivityType   activityType;
     private Integer duration;
     private Integer caloriesBurnied;
     private LocalDateTime startTime;

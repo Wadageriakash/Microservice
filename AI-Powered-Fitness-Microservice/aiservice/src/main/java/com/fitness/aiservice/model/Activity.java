@@ -10,7 +10,7 @@ public class Activity {
 
     private String Id;
     private String userId;
-    private String type;
+    private String activityType;
     private Integer duration;
     private Integer caloriesBurnied;
     private LocalDateTime startTime;
