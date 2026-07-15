@@ -26,8 +26,14 @@ public class UserController {
         return ResponseEntity.ok(userService.register(request));
     }
 
+    @Deprecated(since = "1.2.0")
     @GetMapping("/{userId}/validate")
     public ResponseEntity<Boolean> validateUser(@PathVariable String userId){
         return ResponseEntity.ok(userService.existByUserId(userId));
+    }
+
+    @GetMapping("/{keyCloakId}/validatebycloakid")
+    public ResponseEntity<Boolean> validateUserByCloakId(@PathVariable String keyCloakId){
+        return ResponseEntity.ok(userService.existUserByCloakId(keyCloakId));
     }
 }

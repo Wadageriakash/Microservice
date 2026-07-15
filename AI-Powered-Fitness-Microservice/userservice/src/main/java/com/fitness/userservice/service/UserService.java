@@ -20,17 +20,30 @@ public class UserService {
     public  UserResponse register( RegisterRequest request) {
 
         if(userRepository.existsByEmail(request.getEmail())){
-            throw new RuntimeException("Email already exist.");
+//            throw new RuntimeException("Email already exist.");
+            User existingUser = userRepository.findByEmail(request.getEmail());
+            UserResponse userResponse = new UserResponse();
+            userResponse.setId(existingUser.getId());
+            userResponse.setKeyCloakId(existingUser.getKeyCloakId());
+            userResponse.setPassword(existingUser.getPassword());
+            userResponse.setEmail(existingUser.getEmail());
+            userResponse.setFirstName(existingUser.getFirstName());
+            userResponse.setLastName(existingUser.getLastName());
+            userResponse.setCreatedAt(existingUser.getCreatedAt());
+            userResponse.setUpdatedAt(existingUser.getUpdatedAt());
+            return userResponse;
         }
 
         User user = new User();
         user.setEmail(request.getEmail());
         user.setPassword(request.getPassword());
+        user.setKeyCloakId(request.getKeyCloakId());
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
         User savedUser = userRepository.save(user);
 
         UserResponse userResponse = new UserResponse();
+        userResponse.setKeyCloakId(savedUser.getKeyCloakId());
         userResponse.setId(savedUser.getId());
         userResponse.setPassword(savedUser.getPassword());
         userResponse.setEmail(savedUser.getEmail());
@@ -64,5 +77,9 @@ public class UserService {
 
     public Boolean  existByUserId(String userId) {
         return userRepository.existsById(userId);
+    }
+
+    public  Boolean existUserByCloakId(String keyCloakId) {
+        return userRepository.existsByKeyCloakId(keyCloakId);
     }
 }
